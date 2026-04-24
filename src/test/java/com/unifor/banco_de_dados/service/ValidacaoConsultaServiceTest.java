@@ -30,6 +30,24 @@ class ValidacaoConsultaServiceTest {
     }
 
     @Test
+    void deveAceitarConsultaComPontoEVirgulaNoFinal() {
+        ValidationResult resultado = service.validar(
+                "SELECT cliente.nome FROM Cliente;"
+        );
+
+        assertTrue(resultado.valido());
+    }
+
+    @Test
+    void deveAceitarConsultaComMaiusculasEMinusculasMisturadas() {
+        ValidationResult resultado = service.validar(
+                "select CLIENTE.nome from cLiEnTe where CLIENTE.IDCLIENTE = 1;"
+        );
+
+        assertTrue(resultado.valido());
+    }
+
+    @Test
     void deveRejeitarSelectAsterisco() {
         ValidationResult resultado = service.validar("SELECT * FROM pedido");
 

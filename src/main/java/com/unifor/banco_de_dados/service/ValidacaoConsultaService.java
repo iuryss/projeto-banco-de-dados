@@ -17,7 +17,7 @@ public class ValidacaoConsultaService {
     private static final Set<String> OPERADORES_VALIDOS = Set.of("=", ">", "<", "<=", ">=", "<>");
 
     private static final Pattern ESTRUTURA = Pattern.compile(
-            "^\\s*SELECT\\s+.+\\s+FROM\\s+\\w+(\\s+JOIN\\s+\\w+\\s+ON\\s+.+?)*(\\s+WHERE\\s+.+)?\\s*$",
+            "^\\s*SELECT\\s+.+\\s+FROM\\s+\\w+(\\s+JOIN\\s+\\w+\\s+ON\\s+.+?)*(\\s+WHERE\\s+.+)?\\s*;?\\s*$",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
@@ -37,12 +37,12 @@ public class ValidacaoConsultaService {
     );
 
     private static final Pattern ON_CONDICAO = Pattern.compile(
-            "ON\\s+(.+?)(?=\\s+JOIN|\\s+WHERE|$)",
+            "ON\\s+(.+?)(?=\\s+JOIN|\\s+WHERE|\\s*;|$)",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern WHERE_BLOCO = Pattern.compile(
-            "WHERE\\s+(.+)$",
+            "WHERE\\s+(.+?)(?=\\s*;|$)",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
@@ -59,7 +59,7 @@ public class ValidacaoConsultaService {
 
         List<String> erros = new ArrayList<>();
 
-        String sqlNormalizado = sql.trim().replaceAll("\\s+", " ");
+        String sqlNormalizado = normalizarSql(sql);
 
         if (!ESTRUTURA.matcher(sqlNormalizado).matches()) {
             erros.add("Estrutura SQL invalida");
@@ -96,6 +96,12 @@ public class ValidacaoConsultaService {
         }
 
         return tabelas;
+    }
+
+    private String normalizarSql(String sql) {
+        return sql.trim()
+                .replaceAll(";\\s*$", "")
+                .replaceAll("\\s+", " ");
     }
 
     private void validarSelect(String sql, Set<String> tabelasUsadas, List<String> erros) {

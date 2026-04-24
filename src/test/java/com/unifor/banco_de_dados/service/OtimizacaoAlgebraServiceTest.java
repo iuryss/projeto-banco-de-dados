@@ -21,7 +21,7 @@ class OtimizacaoAlgebraServiceTest {
         String algebra = service.montarEtapaJuncao(algebraInicial);
 
         assertEquals(
-                "\u03c0 Tb1.Nome, tb3.sal (\u03c3 tb1.id > 300 ^ tb3.sal <> 0 (((Tb1 |X| tb1.pk = tb2.fk Tb2) |X| tb2.pk = tb3.fk tb3)))",
+                "\u03c0 tb1.Nome, tb3.sal (\u03c3 tb1.id > 300 ^ tb3.sal <> 0 (((Tb1 |X| tb1.pk = tb2.fk Tb2) |X| tb2.pk = tb3.fk Tb3)))",
                 algebra
         );
     }
@@ -38,7 +38,7 @@ class OtimizacaoAlgebraServiceTest {
         String algebra = service.montarEtapaReducaoTuplas(algebraInicial);
 
         assertEquals(
-                "\u03c0 Tb1.Nome, tb3.sal ((((\u03c3 tb1.id > 300 (Tb1)) |X| tb1.pk = tb2.fk Tb2) |X| tb2.pk = tb3.fk (\u03c3 tb3.sal <> 0 (tb3))))",
+                "\u03c0 tb1.Nome, tb3.sal ((((\u03c3 tb1.id > 300 (Tb1)) |X| tb1.pk = tb2.fk Tb2) |X| tb2.pk = tb3.fk (\u03c3 tb3.sal <> 0 (Tb3))))",
                 algebra
         );
     }
@@ -55,10 +55,10 @@ class OtimizacaoAlgebraServiceTest {
 
         assertEquals(
                 "\u03c0 cliente.nome, pedido.idPedido, pedido.DataPedido, pedido.ValorTotalPedido " +
-                        "(((\u03c0 nome, idcliente (\u03c3 cliente.TipoCliente_idTipoCliente = 1 (Cliente))) " +
+                        "(((\u03c0 cliente.nome, cliente.idcliente (\u03c3 cliente.TipoCliente_idTipoCliente = 1 (Cliente))) " +
                         "|X| cliente.idcliente = pedido.Cliente_idCliente " +
-                        "(\u03c0 idPedido, DataPedido, ValorTotalPedido, Cliente_idCliente " +
-                        "(\u03c3 pedido.ValorTotalPedido = 0 (pedido)))))",
+                        "(\u03c0 pedido.idPedido, pedido.DataPedido, pedido.ValorTotalPedido, pedido.Cliente_idCliente " +
+                        "(\u03c3 pedido.ValorTotalPedido = 0 (Pedido)))))",
                 algebra
         );
     }

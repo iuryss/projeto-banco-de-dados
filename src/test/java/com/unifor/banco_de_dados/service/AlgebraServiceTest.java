@@ -14,7 +14,7 @@ class AlgebraServiceTest {
 
         String algebra = service.converter(sql);
 
-        assertEquals("\u03c0 cliente.nome ((Cliente |X| cliente.idcliente = pedido.Cliente_idCliente pedido))", algebra);
+        assertEquals("\u03c0 cliente.nome (Cliente |X| cliente.idcliente = pedido.Cliente_idCliente Pedido)", algebra);
     }
 
     @Test
@@ -28,7 +28,7 @@ class AlgebraServiceTest {
         String algebra = service.converter(sql);
 
         assertEquals(
-                "\u03c0 Tb1.Nome, tb3.sal (\u03c3 tb1.id > 300 ^ tb3.sal <> 0 (((Tb1 |X| tb1.pk = tb2.fk Tb2) |X| tb2.pk = tb3.fk tb3)))",
+                "\u03c0 tb1.Nome, tb3.sal (\u03c3 tb1.id > 300 ^ tb3.sal <> 0 (((Tb1 |X| tb1.pk = tb2.fk Tb2) |X| tb2.pk = tb3.fk Tb3)))",
                 algebra
         );
     }

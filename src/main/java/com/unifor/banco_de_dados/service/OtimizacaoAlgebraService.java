@@ -263,13 +263,15 @@ public class OtimizacaoAlgebraService {
             if (matcher.matches()) {
                 String tabela = normalizarNomeTabela(matcher.group(1), tabelasCanonicas);
                 String atributo = matcher.group(2);
-                atributosPorTabela.computeIfAbsent(tabela, key -> new LinkedHashSet<>()).add(atributo);
+                atributosPorTabela.computeIfAbsent(tabela, key -> new LinkedHashSet<>())
+                        .add(formatarAtributoQualificado(tabela, atributo));
                 continue;
             }
 
             String tabelaEncontrada = descobrirTabelaDaColuna(colunaLimpa, dados);
             if (tabelaEncontrada != null) {
-                atributosPorTabela.computeIfAbsent(tabelaEncontrada, key -> new LinkedHashSet<>()).add(colunaLimpa);
+                atributosPorTabela.computeIfAbsent(tabelaEncontrada, key -> new LinkedHashSet<>())
+                        .add(formatarAtributoQualificado(tabelaEncontrada, colunaLimpa));
             }
         }
     }
@@ -284,7 +286,8 @@ public class OtimizacaoAlgebraService {
             while (matcher.find()) {
                 String tabela = normalizarNomeTabela(matcher.group(1), tabelasCanonicas);
                 String atributo = matcher.group(2);
-                atributosPorTabela.computeIfAbsent(tabela, key -> new LinkedHashSet<>()).add(atributo);
+                atributosPorTabela.computeIfAbsent(tabela, key -> new LinkedHashSet<>())
+                        .add(formatarAtributoQualificado(tabela, atributo));
             }
         }
     }
@@ -377,6 +380,10 @@ public class OtimizacaoAlgebraService {
 
     private String normalizarNomeTabela(String tabelaInformada, Map<String, String> tabelasCanonicas) {
         return tabelasCanonicas.getOrDefault(tabelaInformada.toLowerCase(), tabelaInformada);
+    }
+
+    private String formatarAtributoQualificado(String tabela, String atributo) {
+        return tabela.toLowerCase() + "." + atributo;
     }
 
     private String normalizar(String texto) {

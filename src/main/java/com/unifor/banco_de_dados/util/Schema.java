@@ -89,7 +89,16 @@ public class Schema {
     }
 
     public static boolean columnExists(String table, String column) {
-        return DATABASE.containsKey(table.toLowerCase())
-                && DATABASE.get(table.toLowerCase()).contains(column);
+        if (!DATABASE.containsKey(table.toLowerCase())) {
+            return false;
+        }
+
+        for (String colunaExistente : DATABASE.get(table.toLowerCase())) {
+            if (colunaExistente.equalsIgnoreCase(column)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

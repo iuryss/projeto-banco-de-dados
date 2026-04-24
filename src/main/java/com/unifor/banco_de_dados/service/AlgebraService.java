@@ -2,6 +2,8 @@ package com.unifor.banco_de_dados.service;
 
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,7 +32,7 @@ public class AlgebraService {
 
     public String converter(String sql) {
 
-        String sqlNormalizado = sql.trim().replaceAll("\\s+", " ");
+        String sqlNormalizado = normalizarSql(sql);
 
         String colunas = extrairColunas(sqlNormalizado);
         String juncoes = montarJuncoes(sqlNormalizado);
@@ -42,24 +44,39 @@ public class AlgebraService {
     private String extrairColunas(String sql) {
         Matcher m = SELECT_COLS.matcher(sql);
         if (m.find()) {
-            return m.group(1).trim();
+            return normalizarQualificadores(m.group(1).trim());
         }
         return "";
     }
 
     private String montarJuncoes(String sql) {
+        String tabelaBase = "";
+        List<JoinPart> joins = new ArrayList<>();
 
         Matcher fromMatcher = FROM_TABELA.matcher(sql);
-        String resultado = "";
         if (fromMatcher.find()) {
-            resultado = fromMatcher.group(1);
+            tabelaBase = formatarNomeRelacao(fromMatcher.group(1).trim());
         }
 
         Matcher joinMatcher = JOIN_COM_ON.matcher(sql);
         while (joinMatcher.find()) {
-            String tabela = joinMatcher.group(1).trim();
-            String condicao = joinMatcher.group(2).trim();
-            resultado = "(" + resultado + " |X| " + condicao + " " + tabela + ")";
+            String tabela = formatarNomeRelacao(joinMatcher.group(1).trim());
+            String condicao = normalizarQualificadores(joinMatcher.group(2).trim());
+            joins.add(new JoinPart(tabela, condicao));
+        }
+
+        if (joins.isEmpty()) {
+            return tabelaBase;
+        }
+
+        String resultado = tabelaBase;
+        for (int i = 0; i < joins.size(); i++) {
+            JoinPart join = joins.get(i);
+            resultado = resultado + " |X| " + join.condicao() + " " + join.tabelaDireita();
+
+            if (joins.size() > 1 || i < joins.size() - 1) {
+                resultado = "(" + resultado + ")";
+            }
         }
 
         return resultado;
@@ -68,7 +85,7 @@ public class AlgebraService {
     private String extrairWhere(String sql) {
         Matcher m = WHERE_CONDICAO.matcher(sql);
         if (m.find()) {
-            return m.group(1).trim().replaceAll("(?i)\\s+and\\s+", " ^ ");
+            return normalizarQualificadores(m.group(1).trim()).replaceAll("(?i)\\s+and\\s+", " ^ ");
         }
         return null;
     }
@@ -84,5 +101,34 @@ public class AlgebraService {
         expressao = "\u03c0 " + colunas + " (" + expressao + ")";
 
         return expressao;
+    }
+
+    private String normalizarSql(String sql) {
+        return sql.trim()
+                .replaceAll(";\\s*$", "")
+                .replaceAll("\\s+", " ");
+    }
+
+    private String normalizarQualificadores(String texto) {
+        Matcher matcher = Pattern.compile("(\\b\\w+)\\.").matcher(texto);
+        StringBuffer resultado = new StringBuffer();
+
+        while (matcher.find()) {
+            matcher.appendReplacement(resultado, matcher.group(1).toLowerCase() + ".");
+        }
+
+        matcher.appendTail(resultado);
+        return resultado.toString();
+    }
+
+    private String formatarNomeRelacao(String tabela) {
+        if (tabela.isBlank()) {
+            return tabela;
+        }
+
+        return Character.toUpperCase(tabela.charAt(0)) + tabela.substring(1);
+    }
+
+    private record JoinPart(String tabelaDireita, String condicao) {
     }
 }
