@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processador de Consultas</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="page">
+    <section class="hero">
+        <p class="eyebrow">Banco de Dados</p>
+        <h1>Processador de Consultas</h1>
+        <p class="subtitle">Digite a consulta SQL e visualize validação, álgebra relacional, otimização e grafo de operadores.</p>
+    </section>
+
+    <section class="panel input-panel">
+        <label for="consulta" class="panel-title">Consulta SQL</label>
+        <textarea id="consulta" placeholder="SELECT cliente.nome, pedido.idPedido FROM Cliente JOIN pedido ON cliente.idCliente = pedido.Cliente_idCliente WHERE pedido.ValorTotalPedido = 0"></textarea>
+        <div class="actions">
+            <button id="analisarBtn" type="button">Analisar Consulta</button>
+        </div>
+    </section>
+
+    <section class="results">
+        <article class="panel">
+            <h2 class="panel-title">Validação</h2>
+            <div id="validacaoStatus" class="status neutral">Aguardando consulta.</div>
+            <ul id="listaErros" class="error-list hidden"></ul>
+        </article>
+
+        <article class="panel">
+            <h2 class="panel-title">Álgebra Relacional</h2>
+            <pre id="algebraInicial" class="code-block">Nenhum resultado ainda.</pre>
+        </article>
+
+        <article class="panel">
+            <h2 class="panel-title">Álgebra Otimizada</h2>
+            <pre id="algebraOtimizada" class="code-block">Nenhum resultado ainda.</pre>
+        </article>
+
+        <article class="panel">
+            <h2 class="panel-title">Grafo de Operadores</h2>
+            <div id="grafoContainer" class="tree-output">Nenhum grafo ainda.</div>
+        </article>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -2,8 +2,8 @@ package com.unifor.banco_de_dados.service;
 
 import org.springframework.stereotype.Service;
 
-import java.util.*;
-import java.util.regex.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class AlgebraService {
@@ -18,7 +18,6 @@ public class AlgebraService {
             Pattern.CASE_INSENSITIVE
     );
 
-    // Captura o par: tabela do JOIN + condição do ON
     private static final Pattern JOIN_COM_ON = Pattern.compile(
             "JOIN\\s+(\\w+)\\s+ON\\s+(.+?)(?=\\s+JOIN|\\s+WHERE|$)",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
@@ -29,18 +28,16 @@ public class AlgebraService {
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
-
     public String converter(String sql) {
 
         String sqlNormalizado = sql.trim().replaceAll("\\s+", " ");
 
         String colunas = extrairColunas(sqlNormalizado);
         String juncoes = montarJuncoes(sqlNormalizado);
-        String where   = extrairWhere(sqlNormalizado);
+        String where = extrairWhere(sqlNormalizado);
 
         return montar(colunas, juncoes, where);
     }
-
 
     private String extrairColunas(String sql) {
         Matcher m = SELECT_COLS.matcher(sql);
@@ -60,14 +57,13 @@ public class AlgebraService {
 
         Matcher joinMatcher = JOIN_COM_ON.matcher(sql);
         while (joinMatcher.find()) {
-            String tabela   = joinMatcher.group(1).trim();
+            String tabela = joinMatcher.group(1).trim();
             String condicao = joinMatcher.group(2).trim();
-            resultado = resultado + " |X| " + condicao + " " + tabela;
+            resultado = "(" + resultado + " |X| " + condicao + " " + tabela + ")";
         }
 
         return resultado;
     }
-
 
     private String extrairWhere(String sql) {
         Matcher m = WHERE_CONDICAO.matcher(sql);
@@ -77,16 +73,15 @@ public class AlgebraService {
         return null;
     }
 
-
     private String montar(String colunas, String juncoes, String where) {
 
         String expressao = juncoes;
 
         if (where != null) {
-            expressao = "σ " + where + " (" + expressao + ")";
+            expressao = "\u03c3 " + where + " (" + expressao + ")";
         }
 
-        expressao = "π " + colunas + " (" + expressao + ")";
+        expressao = "\u03c0 " + colunas + " (" + expressao + ")";
 
         return expressao;
     }

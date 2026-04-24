@@ -1,0 +1,235 @@
+:root {
+    --bg: #f4efe6;
+    --panel: #fffaf2;
+    --panel-strong: #fff;
+    --text: #2f241b;
+    --muted: #6a5849;
+    --accent: #9a3412;
+    --accent-soft: #fed7aa;
+    --ok: #166534;
+    --ok-bg: #dcfce7;
+    --error: #991b1b;
+    --error-bg: #fee2e2;
+    --neutral: #475569;
+    --neutral-bg: #e2e8f0;
+    --border: #e8dccd;
+    --shadow: 0 18px 40px rgba(90, 54, 24, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+            radial-gradient(circle at top left, rgba(154, 52, 18, 0.14), transparent 28%),
+            linear-gradient(180deg, #f8f3ec 0%, var(--bg) 100%);
+    color: var(--text);
+}
+
+.page {
+    width: min(1100px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 32px 0 48px;
+}
+
+.hero {
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1;
+}
+
+.subtitle {
+    max-width: 760px;
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.panel {
+    background: rgba(255, 250, 242, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(6px);
+}
+
+.input-panel {
+    margin-bottom: 20px;
+}
+
+.panel-title {
+    display: block;
+    margin: 0 0 14px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+textarea {
+    width: 100%;
+    min-height: 160px;
+    resize: vertical;
+    border-radius: 16px;
+    border: 1px solid #d8c7b2;
+    padding: 16px;
+    font-size: 16px;
+    line-height: 1.55;
+    background: var(--panel-strong);
+    color: var(--text);
+}
+
+textarea:focus {
+    outline: 2px solid rgba(154, 52, 18, 0.18);
+    border-color: var(--accent);
+}
+
+.actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+button {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #9a3412, #c2410c);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 10px 18px rgba(154, 52, 18, 0.18);
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.results {
+    display: grid;
+    gap: 18px;
+}
+
+.status {
+    display: inline-block;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.status.valid {
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+.status.invalid {
+    background: var(--error-bg);
+    color: var(--error);
+}
+
+.status.neutral {
+    background: var(--neutral-bg);
+    color: var(--neutral);
+}
+
+.error-list {
+    margin: 16px 0 0;
+    padding-left: 18px;
+    color: var(--error);
+}
+
+.hidden {
+    display: none;
+}
+
+.code-block {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.tree-output {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    overflow-x: auto;
+}
+
+.tree-list {
+    list-style: none;
+    margin: 0;
+    padding-left: 22px;
+}
+
+.tree-node {
+    position: relative;
+    margin: 10px 0;
+}
+
+.tree-node::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 13px;
+    width: 10px;
+    border-top: 1px solid #c8b29b;
+}
+
+.tree-label {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #fff7ed;
+    border: 1px solid #f1d1b0;
+    font-family: "Courier New", monospace;
+}
+
+@media (max-width: 700px) {
+    .page {
+        width: min(100% - 20px, 1100px);
+        padding-top: 24px;
+    }
+
+    .panel {
+        padding: 16px;
+        border-radius: 18px;
+    }
+
+    .actions {
+        justify-content: stretch;
+    }
+
+    button {
+        width: 100%;
+    }
+}
