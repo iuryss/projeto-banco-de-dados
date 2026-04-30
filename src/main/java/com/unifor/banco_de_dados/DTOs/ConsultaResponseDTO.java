@@ -2,7 +2,7 @@ package com.unifor.banco_de_dados.DTOs;
 
 import java.util.List;
 
-public record ConsultaAnaliseResult(
+public record ConsultaResponseDTO(
         boolean valido,
         List<String> erros,
         String algebraInicial,

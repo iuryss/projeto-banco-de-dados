@@ -2,7 +2,7 @@ package com.unifor.banco_de_dados.service;
 
 
 import com.unifor.banco_de_dados.DTOs.AlgebraResult;
-import com.unifor.banco_de_dados.DTOs.ConsultaAnaliseResult;
+import com.unifor.banco_de_dados.DTOs.ConsultaResponseDTO;
 import com.unifor.banco_de_dados.DTOs.GrafoOperadoresResult;
 import com.unifor.banco_de_dados.DTOs.ValidationResult;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,11 +46,11 @@ public class ConsultaService {
         return grafoOperadoresService.construir(algebraOtimizada);
     }
 
-    public ConsultaAnaliseResult analyze(String consulta) {
+    public ConsultaResponseDTO analyze(String consulta) {
         ValidationResult validacao = isValid(consulta);
 
         if (!validacao.valido()) {
-            return new ConsultaAnaliseResult(
+            return new ConsultaResponseDTO(
                     false,
                     validacao.erros(),
                     null,
@@ -63,7 +63,7 @@ public class ConsultaService {
         String algebraOtimizada = otimizacaoAlgebraService.otimizar(algebraInicial);
         GrafoOperadoresResult grafo = grafoOperadoresService.construir(algebraOtimizada);
 
-        return new ConsultaAnaliseResult(
+        return new ConsultaResponseDTO(
                 true,
                 validacao.erros(),
                 algebraInicial,

@@ -183,6 +183,26 @@ button:disabled {
     border-radius: 16px;
     padding: 16px;
     overflow-x: auto;
+    min-height: 120px;
+}
+
+.tree-output svg {
+    max-width: 100%;
+}
+
+.execution-list {
+    margin: 0;
+    padding-left: 22px;
+    line-height: 1.8;
+}
+
+.execution-list li {
+    margin-bottom: 6px;
+}
+
+.mermaid-error {
+    color: var(--error);
+    font-weight: 700;
 }
 
 .tree-list {

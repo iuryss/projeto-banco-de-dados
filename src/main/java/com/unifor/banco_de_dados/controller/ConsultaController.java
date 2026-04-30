@@ -1,6 +1,6 @@
 package com.unifor.banco_de_dados.controller;
 
-import com.unifor.banco_de_dados.DTOs.ConsultaAnaliseResult;
+import com.unifor.banco_de_dados.DTOs.ConsultaResponseDTO;
 import com.unifor.banco_de_dados.DTOs.ConsultaRequestDTO;
 import com.unifor.banco_de_dados.DTOs.ValidationResult;
 import com.unifor.banco_de_dados.service.ConsultaService;
@@ -21,18 +21,15 @@ public class ConsultaController {
         ValidationResult resultado = consultaService.isValid(dto.consulta());
 
         if (resultado.valido()) {
-
-
             return ResponseEntity.ok(resultado);
-
         } else {
             return ResponseEntity.badRequest().body(resultado);
         }
     }
 
     @PostMapping("/analisar")
-    public ResponseEntity<ConsultaAnaliseResult> analisar(@RequestBody @Valid ConsultaRequestDTO dto) {
-        ConsultaAnaliseResult resultado = consultaService.analyze(dto.consulta());
+    public ResponseEntity<ConsultaResponseDTO> analisar(@RequestBody @Valid ConsultaRequestDTO dto) {
+        ConsultaResponseDTO resultado = consultaService.analyze(dto.consulta());
 
         if (resultado.valido()) {
             return ResponseEntity.ok(resultado);

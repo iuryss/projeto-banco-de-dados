@@ -1,3 +1,24 @@
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    themeVariables: {
+        primaryColor: "#fff7ed",
+        primaryBorderColor: "#ea580c",
+        primaryTextColor: "#2f241b",
+        lineColor: "#9a3412",
+        secondaryColor: "#ffedd5",
+        tertiaryColor: "#fffaf2",
+        fontFamily: "Courier New, monospace"
+    },
+    flowchart: {
+        curve: "basis",
+        useMaxWidth: true,
+        htmlLabels: true
+    }
+});
+
 const consultaInput = document.getElementById("consulta");
 const analisarBtn = document.getElementById("analisarBtn");
 const validacaoStatus = document.getElementById("validacaoStatus");
@@ -5,6 +26,7 @@ const listaErros = document.getElementById("listaErros");
 const algebraInicial = document.getElementById("algebraInicial");
 const algebraOtimizada = document.getElementById("algebraOtimizada");
 const grafoContainer = document.getElementById("grafoContainer");
+const planoExecucao = document.getElementById("planoExecucao");
 
 analisarBtn.addEventListener("click", analisarConsulta);
 
@@ -25,6 +47,7 @@ async function analisarConsulta() {
     algebraInicial.textContent = "Gerando...";
     algebraOtimizada.textContent = "Gerando...";
     grafoContainer.textContent = "Gerando...";
+    planoExecucao.innerHTML = "<li>Gerando...</li>";
 
     try {
         const response = await fetch("/consulta/analisar", {
@@ -48,7 +71,8 @@ async function analisarConsulta() {
         mostrarErros([]);
         algebraInicial.textContent = data.algebraInicial || "Nenhuma álgebra gerada.";
         algebraOtimizada.textContent = data.algebraOtimizada || "Nenhuma álgebra otimizada gerada.";
-        renderizarGrafo(data.grafo?.raiz || null);
+        await renderizarGrafo(data.grafo?.raiz || null);
+        renderizarPlanoExecucao(data.grafo?.raiz || null);
     } catch (error) {
         atualizarStatus("Erro ao comunicar com o servidor.", "invalid");
         mostrarErros(["Não foi possível concluir a análise da consulta."]);
@@ -85,9 +109,10 @@ function limparResultados() {
     algebraInicial.textContent = "Nenhum resultado disponível.";
     algebraOtimizada.textContent = "Nenhum resultado disponível.";
     grafoContainer.textContent = "Nenhum grafo disponível.";
+    planoExecucao.innerHTML = "<li>Nenhum plano disponível.</li>";
 }
 
-function renderizarGrafo(raiz) {
+async function renderizarGrafo(raiz) {
     grafoContainer.innerHTML = "";
 
     if (!raiz) {
@@ -95,39 +120,68 @@ function renderizarGrafo(raiz) {
         return;
     }
 
-    const arvore = document.createElement("ul");
-    arvore.className = "tree-list";
-    arvore.appendChild(criarNoArvore(raiz));
-    grafoContainer.appendChild(arvore);
+    const linhas = ["flowchart TD"];
+    const contador = { valor: 0 };
+    construirMermaid(raiz, linhas, contador);
+
+    const definicao = linhas.join("\n");
+
+    try {
+        const { svg } = await mermaid.render(`grafico-${Date.now()}`, definicao);
+        grafoContainer.innerHTML = svg;
+    } catch (error) {
+        const erro = document.createElement("p");
+        erro.className = "mermaid-error";
+        erro.textContent = "Não foi possível renderizar o grafo com Mermaid.";
+        grafoContainer.appendChild(erro);
+    }
 }
 
-function criarNoArvore(no) {
-    const item = document.createElement("li");
-    item.className = "tree-node";
+function construirMermaid(no, linhas, contador) {
+    const meuId = `n${contador.valor++}`;
+    linhas.push(`${meuId}["${escaparLabelMermaid(no.valor)}"]`);
 
-    const label = document.createElement("span");
-    label.className = "tree-label";
-    label.textContent = no.valor;
-    item.appendChild(label);
-
-    const filhos = [];
     if (no.esquerda) {
-        filhos.push(no.esquerda);
+        const filhoEsquerdo = construirMermaid(no.esquerda, linhas, contador);
+        linhas.push(`${meuId} --> ${filhoEsquerdo}`);
     }
+
     if (no.direita) {
-        filhos.push(no.direita);
+        const filhoDireito = construirMermaid(no.direita, linhas, contador);
+        linhas.push(`${meuId} --> ${filhoDireito}`);
     }
 
-    if (filhos.length > 0) {
-        const listaFilhos = document.createElement("ul");
-        listaFilhos.className = "tree-list";
+    return meuId;
+}
 
-        filhos.forEach((filho) => {
-            listaFilhos.appendChild(criarNoArvore(filho));
-        });
+function escaparLabelMermaid(texto) {
+    return texto.replaceAll('"', "&quot;");
+}
 
-        item.appendChild(listaFilhos);
+function renderizarPlanoExecucao(raiz) {
+    planoExecucao.innerHTML = "";
+
+    if (!raiz) {
+        planoExecucao.innerHTML = "<li>Nenhum plano disponível.</li>";
+        return;
     }
 
-    return item;
+    const etapas = [];
+    coletarPlanoPosOrdem(raiz, etapas);
+
+    etapas.forEach((etapa) => {
+        const item = document.createElement("li");
+        item.textContent = etapa;
+        planoExecucao.appendChild(item);
+    });
+}
+
+function coletarPlanoPosOrdem(no, etapas) {
+    if (!no) {
+        return;
+    }
+
+    coletarPlanoPosOrdem(no.esquerda, etapas);
+    coletarPlanoPosOrdem(no.direita, etapas);
+    etapas.push(no.valor);
 }
