@@ -72,7 +72,7 @@ public class ValidacaoConsultaService {
 
         for (String tabela : tabelasUsadas) {
             if (!Schema.tableExists(tabela)) {
-                erros.add("Tabela nÃ£o encontrada no schema: " + tabela);
+                erros.add("Tabela nao encontrada no schema: " + tabela);
             }
         }
 
